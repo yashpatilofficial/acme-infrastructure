@@ -1,0 +1,17 @@
+flowchart TB
+  subgraph T1["Tier 1 · infrastructure/ (Terraform)"]
+    boot["bootstrap: S3 state + lock + GitHub OIDC role"] --> plat["envs/&lt;env&gt;/platform<br/>VPC · EKS · Kafka · Postgres · VPN · observability spoke · LBs"]
+    plat -- "tags: net-tier, env" --> team["envs/&lt;env&gt;/apps<br/>data sources by tag → app DBs/roles · pod roles · DMS demo · CI roles"]
+    team --> post["envs/&lt;env&gt;/alarms<br/>CloudWatch alarms + SNS"]
+  end
+  subgraph T2["Tier 2 · platform/ (Kustomize + Argo CD)"]
+    ka["CI: kustomize build argocd/overlays/&lt;env&gt; | kubectl apply"] --> argo["Argo CD + AppProjects<br/>parent apps: addons, tenants"]
+    argo --> cs["addons<br/>ALB ctrl · ESO · Istio · Alloy · kube-prom · Strimzi · Kyverno · NodePools"]
+    argo --> ts["tenants<br/>namespaces · ServiceAccounts · RBAC · child app → deployments"]
+  end
+  subgraph T3["Tier 3 · deployments/ (Kustomize + Argo CD)"]
+    ov["services/overlays/&lt;env&gt;<br/>image tags · secret keys · HPA bounds · feature flags"] --> wl["Deployments · Services · HPA · PDB · ExternalSecret · VirtualService · ServiceMonitor"]
+  end
+  plat == "EKS cluster + CI role" ==> ka
+  team == "pod role ARNs + Secrets Manager entries" ==> cs
+  ts == "Argo Application → repo path" ==> ov

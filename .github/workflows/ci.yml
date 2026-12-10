@@ -1,0 +1,23 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    uses: yashpatilofficial/acme-gha-workflows/.github/workflows/terraform-static.yml@v1
+    with:
+      working-directories: '["bootstrap","accounts/management","accounts/shared","envs/dev/platform","envs/dev/apps","envs/dev/alarms"]'
+
+  # Every PR applies all stacks to the Floci emulator, verifies discovery/idempotency, then destroys.
+  floci-integration:
+    needs: static
+    uses: yashpatilofficial/acme-gha-workflows/.github/workflows/floci-integration.yml@v1

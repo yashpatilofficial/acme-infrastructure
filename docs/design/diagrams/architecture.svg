@@ -1,0 +1,271 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1190" width="1800" height="1190" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" fill="#0f172a">
+<defs>
+<marker id="a-ci" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="a-net" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+<marker id="a-data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#059669"/></marker>
+<marker id="a-tel" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<style>.lbl{paint-order:stroke;stroke:#ffffff;stroke-width:4px;stroke-linejoin:round}</style>
+</defs>
+<rect width="1800" height="1190" fill="#ffffff"/>
+<text x="20" y="34" font-size="22" font-weight="700">Acme Sensors reference platform: end-to-end architecture</text>
+<text x="20" y="58" font-size="13" fill="#475569">Terraform + three-tier GitOps (Argo CD) on EKS · keyless CI · hub-and-spoke observability · simulated hybrid connectivity. Fictional company; public patterns only.</text>
+<rect x="20" y="80" width="320" height="640" rx="12" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.6"/>
+<text x="32" y="100" font-size="14" font-weight="700" fill="#6d28d9">Source of truth &amp; CI</text>
+<rect x="40" y="112" width="280" height="48" rx="8" fill="#ffffff" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="180.0" y="132.05" font-size="13" font-weight="600" text-anchor="middle">Terraform module library</text>
+<text x="180.0" y="149.05" font-size="11.5" font-weight="400" text-anchor="middle">modules/ · semver tags</text>
+<rect x="40" y="170" width="280" height="48" rx="8" fill="#ffffff" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="180.0" y="190.05" font-size="13" font-weight="600" text-anchor="middle">Tier 1 · infrastructure/</text>
+<text x="180.0" y="207.05" font-size="11.5" font-weight="400" text-anchor="middle">Terraform · layered state</text>
+<rect x="40" y="228" width="280" height="48" rx="8" fill="#ffffff" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="180.0" y="248.05" font-size="13" font-weight="600" text-anchor="middle">Tier 2 · platform/</text>
+<text x="180.0" y="265.05" font-size="11.5" font-weight="400" text-anchor="middle">Argo CD app-of-apps</text>
+<rect x="40" y="286" width="280" height="48" rx="8" fill="#ffffff" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="180.0" y="306.05" font-size="13" font-weight="600" text-anchor="middle">Tier 3 · deployments/</text>
+<text x="180.0" y="323.05" font-size="11.5" font-weight="400" text-anchor="middle">Kustomize overlays per env</text>
+<rect x="40" y="344" width="280" height="48" rx="8" fill="#ffffff" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="180.0" y="364.05" font-size="13" font-weight="600" text-anchor="middle">apps/</text>
+<text x="180.0" y="381.05" font-size="11.5" font-weight="400" text-anchor="middle">API · workers · SPA · simulator</text>
+<rect x="40" y="402" width="280" height="48" rx="8" fill="#ffffff" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="180.0" y="422.05" font-size="13" font-weight="600" text-anchor="middle">observability/</text>
+<text x="180.0" y="439.05" font-size="11.5" font-weight="400" text-anchor="middle">dashboards &amp; alerts as code</text>
+<rect x="40" y="460" width="280" height="48" rx="8" fill="#ffffff" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="180.0" y="480.05" font-size="13" font-weight="600" text-anchor="middle">Image mirror list</text>
+<text x="180.0" y="497.05" font-size="11.5" font-weight="400" text-anchor="middle">upstream → private ECR</text>
+<rect x="40" y="530" width="280" height="172" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4"/>
+<text x="180.0" y="569.55" font-size="13" font-weight="600" text-anchor="middle">GitHub Actions</text>
+<text x="180.0" y="586.55" font-size="11.5" font-weight="400" text-anchor="middle">reusable workflow templates (tag-pinned)</text>
+<text x="180.0" y="603.55" font-size="11.5" font-weight="400" text-anchor="middle">paths-filter: one job per changed stack</text>
+<text x="180.0" y="620.55" font-size="11.5" font-weight="400" text-anchor="middle">OIDC → per-repo IAM role (no keys)</text>
+<text x="180.0" y="637.55" font-size="11.5" font-weight="400" text-anchor="middle">in-VPC runner for private API</text>
+<text x="180.0" y="654.55" font-size="11.5" font-weight="400" text-anchor="middle">multi-arch build amd64 ‖ arm64</text>
+<text x="180.0" y="671.55" font-size="11.5" font-weight="400" text-anchor="middle">Trivy · cosign · CodeQL · checkov</text>
+<rect x="20" y="745" width="320" height="425" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+<text x="32" y="765" font-size="14" font-weight="700" fill="#334155">Users · partners · devices</text>
+<rect x="40" y="778" width="280" height="54" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="180.0" y="801.05" font-size="13" font-weight="600" text-anchor="middle">Partner network (sim VPC)</text>
+<text x="180.0" y="818.05" font-size="11.5" font-weight="400" text-anchor="middle">private API access</text>
+<rect x="40" y="855" width="280" height="54" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="180.0" y="878.05" font-size="13" font-weight="600" text-anchor="middle">Legacy Postgres (EC2)</text>
+<text x="180.0" y="895.05" font-size="11.5" font-weight="400" text-anchor="middle">migration demo source</text>
+<rect x="40" y="932" width="280" height="54" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="180.0" y="955.05" font-size="13" font-weight="600" text-anchor="middle">Customers</text>
+<text x="180.0" y="972.05" font-size="11.5" font-weight="400" text-anchor="middle">→ CloudFront · public ALB</text>
+<rect x="40" y="1009" width="280" height="54" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="180.0" y="1032.05" font-size="13" font-weight="600" text-anchor="middle">Sensor simulator</text>
+<text x="180.0" y="1049.05" font-size="11.5" font-weight="400" text-anchor="middle">MQTT / mTLS, X.509 per device</text>
+<rect x="40" y="1086" width="280" height="54" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="180.0" y="1109.05" font-size="13" font-weight="600" text-anchor="middle">Engineers</text>
+<text x="180.0" y="1126.05" font-size="11.5" font-weight="400" text-anchor="middle">Identity Center + SAML VPN</text>
+<rect x="360" y="80" width="1420" height="1090" rx="12" fill="#fbfdff" stroke="#0f172a" stroke-width="1.6"/>
+<text x="372" y="100" font-size="15" font-weight="700" fill="#0f172a">AWS Organization · management + shared + workload accounts · primary + DR region</text>
+<rect x="380" y="110" width="1380" height="82" rx="12" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.6"/>
+<text x="392" y="130" font-size="12" font-weight="700" fill="#b91c1c">Security &amp; governance (applied to every account)</text>
+<rect x="400" y="136" width="420" height="46" rx="8" fill="#ffffff" stroke="#fca5a5" stroke-width="1.4"/>
+<text x="610.0" y="155.2" font-size="12" font-weight="600" text-anchor="middle">Org CloudTrail · AWS Config</text>
+<text x="610.0" y="171.2" font-size="10.5" font-weight="400" text-anchor="middle">GuardDuty · Security Hub</text>
+<rect x="840" y="136" width="420" height="46" rx="8" fill="#ffffff" stroke="#fca5a5" stroke-width="1.4"/>
+<text x="1050.0" y="155.2" font-size="12" font-weight="600" text-anchor="middle">IAM Identity Center → EKS access entries</text>
+<text x="1050.0" y="171.2" font-size="10.5" font-weight="400" text-anchor="middle">SCP region allow-list · permission sets</text>
+<rect x="1280" y="136" width="460" height="46" rx="8" fill="#ffffff" stroke="#fca5a5" stroke-width="1.4"/>
+<text x="1510.0" y="155.2" font-size="12" font-weight="600" text-anchor="middle">Policy as code: Kyverno in-cluster</text>
+<text x="1510.0" y="171.2" font-size="10.5" font-weight="400" text-anchor="middle">checkov / tflint in CI</text>
+<rect x="380" y="212" width="260" height="445" rx="12" fill="#ecfeff" stroke="#0e7490" stroke-width="1.6"/>
+<text x="392" y="232" font-size="13" font-weight="700" fill="#0e7490">Shared account</text>
+<rect x="395" y="244" width="230" height="100" rx="8" fill="#ffffff" stroke="#67e8f9" stroke-width="1.4"/>
+<text x="510.0" y="274.2" font-size="12" font-weight="600" text-anchor="middle">Central ECR</text>
+<text x="510.0" y="290.2" font-size="10.5" font-weight="400" text-anchor="middle">app repos + mirror/* upstream</text>
+<text x="510.0" y="306.2" font-size="10.5" font-weight="400" text-anchor="middle">ABAC tag-gated cross-acct pull</text>
+<text x="510.0" y="322.2" font-size="10.5" font-weight="400" text-anchor="middle">cross-region replication (DR)</text>
+<rect x="395" y="356" width="230" height="62" rx="8" fill="#ffffff" stroke="#67e8f9" stroke-width="1.4"/>
+<text x="510.0" y="383.2" font-size="12" font-weight="600" text-anchor="middle">S3 artifacts</text>
+<text x="510.0" y="399.2" font-size="10.5" font-weight="400" text-anchor="middle">models · job jars · plugins</text>
+<rect x="395" y="430" width="230" height="52" rx="8" fill="#ffffff" stroke="#67e8f9" stroke-width="1.4"/>
+<text x="510.0" y="452.2" font-size="12" font-weight="600" text-anchor="middle">OIDC image-publisher roles</text>
+<text x="510.0" y="468.2" font-size="10.5" font-weight="400" text-anchor="middle">one per publishing repo</text>
+<rect x="395" y="520" width="230" height="100" rx="8" fill="#ffffff" stroke="#67e8f9" stroke-width="1.4"/>
+<text x="510.0" y="550.2" font-size="12" font-weight="600" text-anchor="middle">Transit Gateway</text>
+<text x="510.0" y="566.2" font-size="10.5" font-weight="400" text-anchor="middle">connects workload VPCs</text>
+<text x="510.0" y="582.2" font-size="10.5" font-weight="400" text-anchor="middle">and the partner sim VPC</text>
+<text x="510.0" y="598.2" font-size="10.5" font-weight="400" text-anchor="middle">(VPN/DX in real life)</text>
+<rect x="660" y="212" width="780" height="945" rx="12" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+<text x="672" y="232" font-size="13" font-weight="700" fill="#15803d">Workload account · dev (staging / prod copy this shape)</text>
+<text x="680" y="248" font-size="11.5" fill="#475569">Edge: private via TGW (left) · internet-facing (right)</text>
+<rect x="680" y="256" width="150" height="60" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.4"/>
+<text x="755.0" y="282.2" font-size="12" font-weight="600" text-anchor="middle">Internal NLB</text>
+<text x="755.0" y="298.2" font-size="10.5" font-weight="400" text-anchor="middle">static private IPs</text>
+<rect x="850" y="256" width="150" height="60" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.4"/>
+<text x="925.0" y="282.2" font-size="12" font-weight="600" text-anchor="middle">Internal ALB</text>
+<text x="925.0" y="298.2" font-size="10.5" font-weight="400" text-anchor="middle">+ WAFv2 + access logs</text>
+<rect x="1020" y="256" width="190" height="60" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.4"/>
+<text x="1115.0" y="282.2" font-size="12" font-weight="600" text-anchor="middle">CloudFront + WAF</text>
+<text x="1115.0" y="298.2" font-size="10.5" font-weight="400" text-anchor="middle">S3 SPAs (OAC)</text>
+<rect x="1230" y="256" width="190" height="60" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.4"/>
+<text x="1325.0" y="282.2" font-size="12" font-weight="600" text-anchor="middle">Public ALB + WAF</text>
+<text x="1325.0" y="298.2" font-size="10.5" font-weight="400" text-anchor="middle">managed rule groups</text>
+<rect x="680" y="340" width="740" height="380" rx="12" fill="#ffffff" stroke="#166534" stroke-width="1.6"/>
+<text x="692" y="360" font-size="12.5" font-weight="700" fill="#166534">EKS Auto Mode · Istio mTLS</text>
+<rect x="700" y="376" width="170" height="64" rx="8" fill="#f5f3ff" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="785.0" y="396.2" font-size="12" font-weight="600" text-anchor="middle">Argo CD</text>
+<text x="785.0" y="412.2" font-size="10.5" font-weight="400" text-anchor="middle">app-of-apps</text>
+<text x="785.0" y="428.2" font-size="10.5" font-weight="400" text-anchor="middle">prune + selfHeal</text>
+<rect x="700" y="456" width="170" height="156" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="785.0" y="490.2" font-size="12" font-weight="600" text-anchor="middle">Cluster services</text>
+<text x="785.0" y="506.2" font-size="10.5" font-weight="400" text-anchor="middle">AWS LB controller</text>
+<text x="785.0" y="522.2" font-size="10.5" font-weight="400" text-anchor="middle">External Secrets</text>
+<text x="785.0" y="538.2" font-size="10.5" font-weight="400" text-anchor="middle">Istio + Kiali</text>
+<text x="785.0" y="554.2" font-size="10.5" font-weight="400" text-anchor="middle">Strimzi topic operator</text>
+<text x="785.0" y="570.2" font-size="10.5" font-weight="400" text-anchor="middle">Kyverno</text>
+<text x="785.0" y="586.2" font-size="10.5" font-weight="400" text-anchor="middle">kube-prometheus-stack</text>
+<rect x="700" y="628" width="170" height="76" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="785.0" y="654.2" font-size="12" font-weight="600" text-anchor="middle">Auto Mode NodePools</text>
+<text x="785.0" y="670.2" font-size="10.5" font-weight="400" text-anchor="middle">general (mixed arch)</text>
+<text x="785.0" y="686.2" font-size="10.5" font-weight="400" text-anchor="middle">private-ingress (tainted)</text>
+<rect x="900" y="376" width="200" height="64" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="1000.0" y="396.2" font-size="12" font-weight="600" text-anchor="middle">Istio ingress gateways</text>
+<text x="1000.0" y="412.2" font-size="10.5" font-weight="400" text-anchor="middle">public · private</text>
+<text x="1000.0" y="428.2" font-size="10.5" font-weight="400" text-anchor="middle">TargetGroupBinding</text>
+<rect x="900" y="470" width="200" height="112" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.4"/>
+<text x="1000.0" y="498.2" font-size="12" font-weight="600" text-anchor="middle">dashboard-api · workers</text>
+<text x="1000.0" y="514.2" font-size="10.5" font-weight="400" text-anchor="middle">Deployment · HPA · PDB</text>
+<text x="1000.0" y="530.2" font-size="10.5" font-weight="400" text-anchor="middle">pod identity SA</text>
+<text x="1000.0" y="546.2" font-size="10.5" font-weight="400" text-anchor="middle">ExternalSecret ← Secrets Mgr</text>
+<text x="1000.0" y="562.2" font-size="10.5" font-weight="400" text-anchor="middle">VirtualService · ServiceMonitor</text>
+<rect x="1130" y="470" width="140" height="62" rx="8" fill="#fff7ed" stroke="#fdba74" stroke-width="1.4"/>
+<text x="1200.0" y="497.2" font-size="12" font-weight="600" text-anchor="middle">Grafana Alloy</text>
+<text x="1200.0" y="513.2" font-size="10.5" font-weight="400" text-anchor="middle">DaemonSet · pod role</text>
+<rect x="1290" y="376" width="116" height="160" rx="8" fill="#fff7ed" stroke="#fdba74" stroke-width="1.4"/>
+<text x="1348.0" y="420.2" font-size="12" font-weight="600" text-anchor="middle">Interface</text>
+<text x="1348.0" y="436.2" font-size="10.5" font-weight="400" text-anchor="middle">VPC endpoints</text>
+<text x="1348.0" y="452.2" font-size="10.5" font-weight="400" text-anchor="middle">loki-svc</text>
+<text x="1348.0" y="468.2" font-size="10.5" font-weight="400" text-anchor="middle">aps (AMP)</text>
+<text x="1348.0" y="484.2" font-size="10.5" font-weight="400" text-anchor="middle">monitoring · iam</text>
+<text x="1348.0" y="500.2" font-size="10.5" font-weight="400" text-anchor="middle">sts · ecr · logs</text>
+<text x="680" y="748" font-size="11.5" fill="#475569">Data, streaming &amp; ML</text>
+<rect x="680" y="758" width="170" height="62" rx="8" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.4"/>
+<text x="765.0" y="785.2" font-size="12" font-weight="600" text-anchor="middle">MSK Serverless</text>
+<text x="765.0" y="801.2" font-size="10.5" font-weight="400" text-anchor="middle">IAM auth</text>
+<rect x="870" y="758" width="170" height="62" rx="8" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.4"/>
+<text x="955.0" y="785.2" font-size="12" font-weight="600" text-anchor="middle">Stream job (Flink)</text>
+<text x="955.0" y="801.2" font-size="10.5" font-weight="400" text-anchor="middle">event-time windows + DLQ</text>
+<rect x="1060" y="758" width="170" height="62" rx="8" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.4"/>
+<text x="1145.0" y="785.2" font-size="12" font-weight="600" text-anchor="middle">MSK Connect</text>
+<text x="1145.0" y="801.2" font-size="10.5" font-weight="400" text-anchor="middle">S3 sink → data lake</text>
+<rect x="1250" y="758" width="170" height="62" rx="8" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.4"/>
+<text x="1335.0" y="785.2" font-size="12" font-weight="600" text-anchor="middle">AWS IoT Core</text>
+<text x="1335.0" y="801.2" font-size="10.5" font-weight="400" text-anchor="middle">MQTT mTLS → rule → Kafka</text>
+<rect x="680" y="838" width="170" height="62" rx="8" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.4"/>
+<text x="765.0" y="865.2" font-size="12" font-weight="600" text-anchor="middle">Aurora Serverless v2</text>
+<text x="765.0" y="881.2" font-size="10.5" font-weight="400" text-anchor="middle">one DB per service</text>
+<rect x="870" y="838" width="170" height="62" rx="8" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.4"/>
+<text x="955.0" y="865.2" font-size="12" font-weight="600" text-anchor="middle">AWS DMS</text>
+<text x="955.0" y="881.2" font-size="10.5" font-weight="400" text-anchor="middle">full load + CDC (demo)</text>
+<rect x="1060" y="838" width="170" height="62" rx="8" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.4"/>
+<text x="1145.0" y="865.2" font-size="12" font-weight="600" text-anchor="middle">Secrets Manager</text>
+<text x="1145.0" y="881.2" font-size="10.5" font-weight="400" text-anchor="middle">→ External Secrets → pods</text>
+<rect x="1250" y="838" width="170" height="62" rx="8" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.4"/>
+<text x="1335.0" y="865.2" font-size="12" font-weight="600" text-anchor="middle">SageMaker Serverless</text>
+<text x="1335.0" y="881.2" font-size="10.5" font-weight="400" text-anchor="middle">optional ML phase</text>
+<rect x="680" y="918" width="170" height="62" rx="8" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.4"/>
+<text x="765.0" y="945.2" font-size="12" font-weight="600" text-anchor="middle">S3</text>
+<text x="765.0" y="961.2" font-size="10.5" font-weight="400" text-anchor="middle">uploads · data lake · logs</text>
+<rect x="870" y="918" width="170" height="62" rx="8" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.4"/>
+<text x="955.0" y="945.2" font-size="12" font-weight="600" text-anchor="middle">Athena</text>
+<text x="955.0" y="961.2" font-size="10.5" font-weight="400" text-anchor="middle">queries the S3 data lake</text>
+<rect x="1060" y="918" width="170" height="62" rx="8" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.4"/>
+<text x="1145.0" y="945.2" font-size="12" font-weight="600" text-anchor="middle">CloudWatch alarms</text>
+<text x="1145.0" y="961.2" font-size="10.5" font-weight="400" text-anchor="middle">RDS · DMS · ALB · WAF → SNS</text>
+<rect x="1250" y="918" width="170" height="62" rx="8" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.4"/>
+<text x="1335.0" y="945.2" font-size="12" font-weight="600" text-anchor="middle">GuardDuty EKS</text>
+<text x="1335.0" y="961.2" font-size="10.5" font-weight="400" text-anchor="middle">runtime monitoring</text>
+<text x="680" y="1010" font-size="11.5" fill="#475569">All resources come from versioned shared modules; state split per stack; stacks discover each other by tags.</text>
+<rect x="1460" y="212" width="300" height="500" rx="12" fill="#fff7ed" stroke="#c2410c" stroke-width="1.6"/>
+<text x="1472" y="232" font-size="13" font-weight="700" fill="#c2410c">Observability account (hub)</text>
+<rect x="1480" y="248" width="260" height="56" rx="8" fill="#ffffff" stroke="#fdba74" stroke-width="1.4"/>
+<text x="1610.0" y="272.2" font-size="12" font-weight="600" text-anchor="middle">NLB + VPC endpoint service</text>
+<text x="1610.0" y="288.2" font-size="10.5" font-weight="400" text-anchor="middle">allow-listed worker accounts</text>
+<rect x="1480" y="324" width="260" height="56" rx="8" fill="#ffffff" stroke="#fdba74" stroke-width="1.4"/>
+<text x="1610.0" y="348.2" font-size="12" font-weight="600" text-anchor="middle">Loki</text>
+<text x="1610.0" y="364.2" font-size="10.5" font-weight="400" text-anchor="middle">pod role · S3 backend</text>
+<rect x="1480" y="400" width="260" height="50" rx="8" fill="#ffffff" stroke="#fdba74" stroke-width="1.4"/>
+<text x="1610.0" y="421.2" font-size="12" font-weight="600" text-anchor="middle">S3 log store</text>
+<text x="1610.0" y="437.2" font-size="10.5" font-weight="400" text-anchor="middle">versioned · lifecycle expiry</text>
+<rect x="1480" y="470" width="260" height="56" rx="8" fill="#ffffff" stroke="#fdba74" stroke-width="1.4"/>
+<text x="1610.0" y="494.2" font-size="12" font-weight="600" text-anchor="middle">Amazon Managed Prometheus</text>
+<text x="1610.0" y="510.2" font-size="10.5" font-weight="400" text-anchor="middle">cross-account write / read roles</text>
+<rect x="1480" y="546" width="260" height="76" rx="8" fill="#ffffff" stroke="#fdba74" stroke-width="1.4"/>
+<text x="1610.0" y="564.2" font-size="12" font-weight="600" text-anchor="middle">Grafana (operator)</text>
+<text x="1610.0" y="580.2" font-size="10.5" font-weight="400" text-anchor="middle">queries Loki + AMP</text>
+<text x="1610.0" y="596.2" font-size="10.5" font-weight="400" text-anchor="middle">dashboards / alerts as code</text>
+<text x="1610.0" y="612.2" font-size="10.5" font-weight="400" text-anchor="middle">SLO burn-rate alerts</text>
+<rect x="1480" y="638" width="260" height="54" rx="8" fill="#ffffff" stroke="#fdba74" stroke-width="1.4"/>
+<text x="1610.0" y="661.2" font-size="12" font-weight="600" text-anchor="middle">Runs on small EKS / ECS</text>
+<text x="1610.0" y="677.2" font-size="10.5" font-weight="400" text-anchor="middle">same Tier 1 / Tier 2 pattern</text>
+<rect x="1460" y="732" width="300" height="220" rx="12" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<text x="1472" y="752" font-size="13" font-weight="700" fill="#334155">Legend</text>
+<path d="M1478,772 H1540" stroke="#7c3aed" stroke-width="2.4" marker-end="url(#a-ci)"/>
+<text x="1552" y="776" font-size="12">CI/CD: plan/apply, kubectl, grr apply</text>
+<path d="M1478,800 H1540" stroke="#7c3aed" stroke-width="2.4" stroke-dasharray="7 5" marker-end="url(#a-ci)"/>
+<text x="1552" y="804" font-size="12">GitOps: Argo CD pulls Git</text>
+<path d="M1478,828 H1540" stroke="#2563eb" stroke-width="2.4" marker-end="url(#a-net)"/>
+<text x="1552" y="832" font-size="12">User / network traffic</text>
+<path d="M1478,856 H1540" stroke="#2563eb" stroke-width="2.4" stroke-dasharray="7 5" marker-end="url(#a-net)"/>
+<text x="1552" y="860" font-size="12">Engineer access (Client VPN)</text>
+<path d="M1478,884 H1540" stroke="#059669" stroke-width="2.4" marker-end="url(#a-data)"/>
+<text x="1552" y="888" font-size="12">Data flow</text>
+<path d="M1478,912 H1540" stroke="#ea580c" stroke-width="2.4" marker-end="url(#a-tel)"/>
+<text x="1552" y="916" font-size="12">Telemetry (PrivateLink / SigV4)</text>
+<rect x="1460" y="966" width="300" height="190" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="1610.0" y="1017.2" font-size="12" font-weight="600" text-anchor="middle">Delivery order (bring-up &amp; DR)</text>
+<text x="1610.0" y="1033.2" font-size="10.5" font-weight="400" text-anchor="middle">1 VPC → EKS → managed add-ons</text>
+<text x="1610.0" y="1049.2" font-size="10.5" font-weight="400" text-anchor="middle">2 LB controller · Istio · PrivateLink · TGW</text>
+<text x="1610.0" y="1065.2" font-size="10.5" font-weight="400" text-anchor="middle">3 Argo CD → External Secrets</text>
+<text x="1610.0" y="1081.2" font-size="10.5" font-weight="400" text-anchor="middle">4 tenants (ns, SA, RBAC)</text>
+<text x="1610.0" y="1097.2" font-size="10.5" font-weight="400" text-anchor="middle">5 workloads from deployments repo</text>
+<text x="1610.0" y="1113.2" font-size="10.5" font-weight="400" text-anchor="middle">Rollback = git revert; Argo re-syncs</text>
+<path d="M320,612 H346 V200 H1610" fill="none" stroke="#7c3aed" stroke-width="2.6" marker-end="url(#a-ci)"/>
+<text x="760" y="204" font-size="11.5" font-weight="600" fill="#7c3aed" text-anchor="middle" class="lbl">terraform plan / apply · dashboards apply (OIDC)</text>
+<path d="M510,200 V212" fill="none" stroke="#7c3aed" stroke-width="2.6" marker-end="url(#a-ci)"/>
+<path d="M1050,200 V212" fill="none" stroke="#7c3aed" stroke-width="2.6" marker-end="url(#a-ci)"/>
+<path d="M1610,200 V212" fill="none" stroke="#7c3aed" stroke-width="2.6" marker-end="url(#a-ci)"/>
+<path d="M320,650 H362 V300 H395" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#a-ci)"/>
+<text x="322" y="642" font-size="11.5" font-weight="600" fill="#7c3aed" text-anchor="start" class="lbl">push images</text>
+<path d="M320,690 H676 V408 H700" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#a-ci)"/>
+<text x="500" y="684" font-size="11.5" font-weight="600" fill="#7c3aed" text-anchor="middle" class="lbl">kubectl apply argocd overlay</text>
+<path d="M700,394 H666 V728 H352 V321 H320" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#a-ci)"/>
+<text x="500" y="722" font-size="11.5" font-weight="600" fill="#7c3aed" text-anchor="middle" class="lbl">Argo CD pulls tier 2 + 3</text>
+<path d="M352,321 V265 H320" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#a-ci)"/>
+<path d="M785,440 V456" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#a-ci)"/>
+<path d="M870,424 H886 V520 H900" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#a-ci)"/>
+<path d="M320,805 H370 V560 H395" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#a-net)"/>
+<text x="322" y="822" font-size="11.5" font-weight="600" fill="#2563eb" text-anchor="start" class="lbl">private traffic</text>
+<path d="M625,570 H650 V286 H680" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#a-net)"/>
+<text x="632" y="242" font-size="11.5" font-weight="600" fill="#2563eb" text-anchor="middle" class="lbl">via TGW</text>
+<path d="M830,286 H850" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#a-net)"/>
+<path d="M960,316 V376" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#a-net)"/>
+<path d="M1300,316 V358 H1070 V376" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#a-net)"/>
+<path d="M1000,440 V470" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#a-net)"/>
+<path d="M320,1086 H645 V694 H680" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#a-net)"/>
+<text x="500" y="1080" font-size="11.5" font-weight="600" fill="#2563eb" text-anchor="middle" class="lbl">SAML Client VPN</text>
+<path d="M320,882 H378 V610 H395" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#a-data)"/>
+<text x="330" y="876" font-size="11.5" font-weight="600" fill="#059669" text-anchor="start" class="lbl">DB</text>
+<path d="M510,620 V1062 H1050 V884 H1040" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#a-data)"/>
+<text x="780" y="1056" font-size="11.5" font-weight="600" fill="#059669" text-anchor="middle" class="lbl">legacy DB → DMS CDC</text>
+<path d="M320,1036 H355 V1124 H1430 V790 H1420" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#a-data)"/>
+<text x="900" y="1118" font-size="11.5" font-weight="600" fill="#059669" text-anchor="middle" class="lbl">MQTT / mTLS</text>
+<path d="M930,582 V736 H765 V758" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#a-data)"/>
+<path d="M910,582 V724 H858 V856 H850" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#a-data)"/>
+<path d="M1080,582 V736 H1240 V870 H1250" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#a-data)"/>
+<text x="1160" y="730" font-size="11.5" font-weight="600" fill="#059669" text-anchor="middle" class="lbl">inference</text>
+<path d="M850,790 H870" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#a-data)"/>
+<path d="M870,884 H850" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#a-data)"/>
+<path d="M1100,500 H1130" fill="none" stroke="#ea580c" stroke-width="2.2" marker-end="url(#a-tel)"/>
+<path d="M1270,500 H1290" fill="none" stroke="#ea580c" stroke-width="2.2" marker-end="url(#a-tel)"/>
+<path d="M1406,410 H1450 V276 H1480" fill="none" stroke="#ea580c" stroke-width="2.2" marker-end="url(#a-tel)"/>
+<text x="1410" y="268" font-size="11.5" font-weight="600" fill="#ea580c" text-anchor="start" class="lbl">PrivateLink logs</text>
+<path d="M1406,498 H1480" fill="none" stroke="#ea580c" stroke-width="2.2" marker-end="url(#a-tel)"/>
+<text x="1443" y="490" font-size="11.5" font-weight="600" fill="#ea580c" text-anchor="middle" class="lbl">SigV4 remote_write</text>
+<path d="M1610,304 V324" fill="none" stroke="#ea580c" stroke-width="2.2" marker-end="url(#a-tel)"/>
+<path d="M1610,380 V400" fill="none" stroke="#ea580c" stroke-width="2.2" marker-end="url(#a-tel)"/>
+<path d="M1600,546 V526" fill="none" stroke="#ea580c" stroke-width="2.2" marker-end="url(#a-tel)"/>
+</svg>
