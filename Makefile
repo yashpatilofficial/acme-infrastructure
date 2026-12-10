@@ -91,7 +91,7 @@ validate:
 
 lint:
 	@set -e; for s in bootstrap $(STACKS); do echo "== $$s"; (cd $$s && tflint --config $(CURDIR)/.tflint.hcl); done
-	checkov -d . --framework terraform --quiet --compact --config-file .checkov.yml
+	docker run --rm -v "$(CURDIR)":/tf -w /tf bridgecrew/checkov:3.4.14 -d . --framework terraform --quiet --compact --config-file .checkov.yml
 
 # ---------- CI gate (floci-integration workflow) ----------
 ci-apply: bootstrap apply-all
