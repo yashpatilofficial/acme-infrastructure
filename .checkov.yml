@@ -1,0 +1,18 @@
+# Documented exceptions. Each skip says why; everything else must pass.
+skip-check:
+  - CKV_TF_1    # module sources are local paths here; consumers pin by git tag
+  - CKV_AWS_338 # 7-day log retention is the sandbox default; prod overrides
+  - CKV2_AWS_5  # security groups are attached by the consuming stack
+  - CKV_AWS_353 # Performance Insights off for the dev-sized instance (cost)
+  - CKV_AWS_161 # IAM DB auth not used; per-service roles with generated passwords instead
+  - CKV_AWS_157 # Multi-AZ is a variable; off in dev
+  - CKV_AWS_37  # control-plane logging is enabled (api, audit, authenticator); scheduler/controllerManager are cost opt-ins
+  - CKV2_AWS_30 # query logging configured via the parameter group in prod overlays
+  - CKV2_AWS_11 # VPC flow logs are added by the network baseline, not this module
+  - CKV2_AWS_12 # default SG is managed with no rules (deny all)
+  - CKV2_AWS_57 # secret rotation is a runbook step for generated DB credentials
+  - CKV2_AWS_60 # copy_tags_to_snapshot is set
+  - CKV2_AWS_19 # NAT EIP is attached through the NAT gateway
+  - CKV_AWS_158 # log group KMS key is configured by the logging baseline
+  - CKV_AWS_293 # deletion_protection is a variable (false only in sandboxes/examples)
+  - CKV_AWS_118 # enhanced monitoring is a cost opt-in; CloudWatch alarms cover dev

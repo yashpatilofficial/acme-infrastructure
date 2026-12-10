@@ -1,0 +1,22 @@
+flowchart LR
+  subgraph W["Workload account"]
+    pods["Pods · exporters"] --> alloy["Grafana Alloy<br/>pod role"]
+    kiali["Kiali<br/>pod role"]
+    ep1["VPCE → Loki service"]
+    ep2["VPCE → AMP (aps-workspaces)"]
+    zone["Private zone obs.&lt;domain&gt;"]
+    alloy -- "push logs" --> ep1
+    alloy -- "remote_write SigV4<br/>assume central write role" --> ep2
+    kiali -- "PromQL<br/>assume central read role" --> ep2
+    zone -.-> ep1
+  end
+  subgraph C["Shared account (hub)"]
+    nlb["NLB + endpoint service<br/>(allow-listed worker accounts)"] --> loki["Loki"] --> s3[("S3 · lifecycle")]
+    amp[("AMP workspace")]
+    grafana["Grafana<br/>dashboards as code"]
+    grafana --> loki
+    grafana --> amp
+    grr["CI (OIDC)<br/>dashboards · alerts · contact points · policies"] --> grafana
+  end
+  ep1 == "PrivateLink" ==> nlb
+  ep2 == "cross-account IAM" ==> amp

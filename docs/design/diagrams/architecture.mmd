@@ -1,0 +1,74 @@
+flowchart LR
+  subgraph GH["GitHub"]
+    direction TB
+    rMods["modules/ (semver tags)"]
+    rInfra["Tier 1 · infrastructure/"]
+    rPlat["Tier 2 · platform/"]
+    rDep["Tier 3 · deployments/"]
+    rApp["apps/"]
+    rObs["observability/ (dashboards as code)"]
+    gha{{"GitHub Actions<br/>OIDC · reusable workflows · paths-filter"}}
+    rInfra --> gha
+    rApp --> gha
+    rObs --> gha
+    rMods -. "?ref=tag" .-> rInfra
+  end
+
+  subgraph ORG["AWS Organization (SCPs · Identity Center · CloudTrail · GuardDuty)"]
+    direction TB
+    subgraph SHARED["Shared account"]
+      ecr[("Central ECR<br/>ABAC pull · replication")]
+      tgw(("Transit Gateway"))
+      subgraph OBS["Observability hub"]
+        endsvc["NLB + endpoint service"] --> loki["Loki"] --> lokis3[("S3")]
+        amp[("AMP")]
+        graf["Grafana"]
+        graf --> loki
+        graf --> amp
+      end
+    end
+    subgraph WL["Workload account · dev"]
+      cf["CloudFront + WAF"]
+      alb["Public ALB + WAF"]
+      nlb["Internal NLB"]
+      subgraph EKS["EKS Auto Mode · Istio mTLS"]
+        argo["Argo CD"]
+        ctl["ALB ctrl · ESO · Strimzi · Kyverno · Alloy"]
+        igw["Istio gateways"]
+        svc["dashboard-api · workers"]
+        alloy["Alloy"]
+        argo --> ctl
+        argo --> svc
+        igw --> svc
+        svc --> alloy
+      end
+      kafka[("MSK Serverless")]
+      stream["Stream job + DLQ"]
+      db[("Aurora Serverless v2")]
+      dms["DMS (CDC demo)"]
+      sm["Secrets Manager"]
+      iot["IoT Core"]
+      vpce["Interface endpoints"]
+    end
+  end
+
+  users(["Customers"])
+  partner(["Partner sim VPC"])
+  legacy[("Legacy Postgres")]
+  sensors(["Sensor simulator"])
+
+  gha == "plan/apply" ==> WL
+  gha == "build · push" ==> ecr
+  argo -. "sync" .-> rPlat
+  argo -. "sync" .-> rDep
+  users --> cf
+  users --> alb --> igw
+  partner --> tgw --> nlb --> igw
+  legacy --> dms --> db
+  sensors --> iot --> kafka --> stream --> kafka
+  kafka --> svc
+  svc --> db
+  sm -- "ESO" --> svc
+  alloy --> vpce
+  vpce == "PrivateLink" ==> endsvc
+  vpce == "SigV4" ==> amp

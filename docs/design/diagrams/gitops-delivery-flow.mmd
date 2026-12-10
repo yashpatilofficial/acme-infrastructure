@@ -1,0 +1,30 @@
+sequenceDiagram
+  autonumber
+  actor Dev as Developer
+  participant App as App repo
+  participant GHA as GitHub Actions (OIDC)
+  participant ECR as Central ECR (shared)
+  participant Dep as deployments repo
+  participant Argo as Argo CD (in EKS)
+  participant K8s as EKS workloads
+  participant Obs as Alloy → Loki/AMP → Grafana
+
+  Dev->>App: PR (code)
+  App->>GHA: tests · SAST/SCA · dependency review
+  Dev->>App: merge to main
+  GHA->>GHA: version = date-artifact-ver-sha8
+  par native builds
+    GHA->>ECR: push :tag-amd64 (x86 runner)
+  and
+    GHA->>ECR: push :tag-arm64 (ARM runner)
+  end
+  GHA->>ECR: imagetools create :tag (manifest list)
+  Dev->>Dep: PR bump image tag in overlays/<env>
+  Dep->>GHA: kustomize build + kubectl --dry-run (in-VPC runner)
+  Dev->>Dep: merge
+  GHA->>Argo: kubectl apply argocd/overlays/<env> (Application)
+  Argo->>Dep: poll Git (services/overlays/<env>)
+  Argo->>K8s: sync (prune + selfHeal)
+  K8s->>ECR: pull image (ABAC-tagged role)
+  K8s->>Obs: logs/metrics over PrivateLink
+  Note over Dev,Obs: Rollback = git revert in deployments repo → Argo re-syncs

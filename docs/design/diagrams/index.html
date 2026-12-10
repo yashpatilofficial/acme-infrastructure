@@ -1,0 +1,156 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Platform architecture diagrams</title>
+<style>body{font-family:system-ui,sans-serif;margin:24px;color:#0f172a}section{margin-bottom:56px}img{max-width:100%;border:1px solid #e2e8f0}pre.mermaid{background:#fff}</style></head>
+<body><h1>Acme Sensors reference platform: diagrams</h1>
+<p>The first diagram is a static SVG. The rest are Mermaid, rendered in the browser (needs internet to load Mermaid).</p>
+<section><h2>End-to-end architecture</h2><img src="architecture.svg" alt="End-to-end architecture"></section><section><h2>Three-tier GitOps: hand-offs between tiers</h2><pre class="mermaid" id="three-tier-gitops">flowchart TB
+  subgraph T1[&quot;Tier 1 · infrastructure/ (Terraform)&quot;]
+    boot[&quot;bootstrap: S3 state + lock + GitHub OIDC role&quot;] --&gt; plat[&quot;envs/&amp;lt;env&amp;gt;/platform&lt;br/&gt;VPC · EKS · Kafka · Postgres · VPN · observability spoke · LBs&quot;]
+    plat -- &quot;tags: net-tier, env&quot; --&gt; team[&quot;envs/&amp;lt;env&amp;gt;/apps&lt;br/&gt;data sources by tag → app DBs/roles · pod roles · DMS demo · CI roles&quot;]
+    team --&gt; post[&quot;envs/&amp;lt;env&amp;gt;/alarms&lt;br/&gt;CloudWatch alarms + SNS&quot;]
+  end
+  subgraph T2[&quot;Tier 2 · platform/ (Kustomize + Argo CD)&quot;]
+    ka[&quot;CI: kustomize build argocd/overlays/&amp;lt;env&amp;gt; | kubectl apply&quot;] --&gt; argo[&quot;Argo CD + AppProjects&lt;br/&gt;parent apps: addons, tenants&quot;]
+    argo --&gt; cs[&quot;addons&lt;br/&gt;ALB ctrl · ESO · Istio · Alloy · kube-prom · Strimzi · Kyverno · NodePools&quot;]
+    argo --&gt; ts[&quot;tenants&lt;br/&gt;namespaces · ServiceAccounts · RBAC · child app → deployments&quot;]
+  end
+  subgraph T3[&quot;Tier 3 · deployments/ (Kustomize + Argo CD)&quot;]
+    ov[&quot;services/overlays/&amp;lt;env&amp;gt;&lt;br/&gt;image tags · secret keys · HPA bounds · feature flags&quot;] --&gt; wl[&quot;Deployments · Services · HPA · PDB · ExternalSecret · VirtualService · ServiceMonitor&quot;]
+  end
+  plat == &quot;EKS cluster + CI role&quot; ==&gt; ka
+  team == &quot;pod role ARNs + Secrets Manager entries&quot; ==&gt; cs
+  ts == &quot;Argo Application → repo path&quot; ==&gt; ov
+</pre></section><section><h2>Delivery flow: commit to running pod</h2><pre class="mermaid" id="gitops-delivery-flow">sequenceDiagram
+  autonumber
+  actor Dev as Developer
+  participant App as App repo
+  participant GHA as GitHub Actions (OIDC)
+  participant ECR as Central ECR (shared)
+  participant Dep as deployments repo
+  participant Argo as Argo CD (in EKS)
+  participant K8s as EKS workloads
+  participant Obs as Alloy → Loki/AMP → Grafana
+
+  Dev-&gt;&gt;App: PR (code)
+  App-&gt;&gt;GHA: tests · SAST/SCA · dependency review
+  Dev-&gt;&gt;App: merge to main
+  GHA-&gt;&gt;GHA: version = date-artifact-ver-sha8
+  par native builds
+    GHA-&gt;&gt;ECR: push :tag-amd64 (x86 runner)
+  and
+    GHA-&gt;&gt;ECR: push :tag-arm64 (ARM runner)
+  end
+  GHA-&gt;&gt;ECR: imagetools create :tag (manifest list)
+  Dev-&gt;&gt;Dep: PR bump image tag in overlays/&lt;env&gt;
+  Dep-&gt;&gt;GHA: kustomize build + kubectl --dry-run (in-VPC runner)
+  Dev-&gt;&gt;Dep: merge
+  GHA-&gt;&gt;Argo: kubectl apply argocd/overlays/&lt;env&gt; (Application)
+  Argo-&gt;&gt;Dep: poll Git (services/overlays/&lt;env&gt;)
+  Argo-&gt;&gt;K8s: sync (prune + selfHeal)
+  K8s-&gt;&gt;ECR: pull image (ABAC-tagged role)
+  K8s-&gt;&gt;Obs: logs/metrics over PrivateLink
+  Note over Dev,Obs: Rollback = git revert in deployments repo → Argo re-syncs
+</pre></section><section><h2>Observability: hub and spoke over PrivateLink</h2><pre class="mermaid" id="observability-hub-spoke">flowchart LR
+  subgraph W[&quot;Workload account&quot;]
+    pods[&quot;Pods · exporters&quot;] --&gt; alloy[&quot;Grafana Alloy&lt;br/&gt;pod role&quot;]
+    kiali[&quot;Kiali&lt;br/&gt;pod role&quot;]
+    ep1[&quot;VPCE → Loki service&quot;]
+    ep2[&quot;VPCE → AMP (aps-workspaces)&quot;]
+    zone[&quot;Private zone obs.&amp;lt;domain&amp;gt;&quot;]
+    alloy -- &quot;push logs&quot; --&gt; ep1
+    alloy -- &quot;remote_write SigV4&lt;br/&gt;assume central write role&quot; --&gt; ep2
+    kiali -- &quot;PromQL&lt;br/&gt;assume central read role&quot; --&gt; ep2
+    zone -.-&gt; ep1
+  end
+  subgraph C[&quot;Shared account (hub)&quot;]
+    nlb[&quot;NLB + endpoint service&lt;br/&gt;(allow-listed worker accounts)&quot;] --&gt; loki[&quot;Loki&quot;] --&gt; s3[(&quot;S3 · lifecycle&quot;)]
+    amp[(&quot;AMP workspace&quot;)]
+    grafana[&quot;Grafana&lt;br/&gt;dashboards as code&quot;]
+    grafana --&gt; loki
+    grafana --&gt; amp
+    grr[&quot;CI (OIDC)&lt;br/&gt;dashboards · alerts · contact points · policies&quot;] --&gt; grafana
+  end
+  ep1 == &quot;PrivateLink&quot; ==&gt; nlb
+  ep2 == &quot;cross-account IAM&quot; ==&gt; amp
+</pre></section><section><h2>End-to-end (Mermaid auto-layout, editable source)</h2><pre class="mermaid" id="architecture">flowchart LR
+  subgraph GH[&quot;GitHub&quot;]
+    direction TB
+    rMods[&quot;modules/ (semver tags)&quot;]
+    rInfra[&quot;Tier 1 · infrastructure/&quot;]
+    rPlat[&quot;Tier 2 · platform/&quot;]
+    rDep[&quot;Tier 3 · deployments/&quot;]
+    rApp[&quot;apps/&quot;]
+    rObs[&quot;observability/ (dashboards as code)&quot;]
+    gha{{&quot;GitHub Actions&lt;br/&gt;OIDC · reusable workflows · paths-filter&quot;}}
+    rInfra --&gt; gha
+    rApp --&gt; gha
+    rObs --&gt; gha
+    rMods -. &quot;?ref=tag&quot; .-&gt; rInfra
+  end
+
+  subgraph ORG[&quot;AWS Organization (SCPs · Identity Center · CloudTrail · GuardDuty)&quot;]
+    direction TB
+    subgraph SHARED[&quot;Shared account&quot;]
+      ecr[(&quot;Central ECR&lt;br/&gt;ABAC pull · replication&quot;)]
+      tgw((&quot;Transit Gateway&quot;))
+      subgraph OBS[&quot;Observability hub&quot;]
+        endsvc[&quot;NLB + endpoint service&quot;] --&gt; loki[&quot;Loki&quot;] --&gt; lokis3[(&quot;S3&quot;)]
+        amp[(&quot;AMP&quot;)]
+        graf[&quot;Grafana&quot;]
+        graf --&gt; loki
+        graf --&gt; amp
+      end
+    end
+    subgraph WL[&quot;Workload account · dev&quot;]
+      cf[&quot;CloudFront + WAF&quot;]
+      alb[&quot;Public ALB + WAF&quot;]
+      nlb[&quot;Internal NLB&quot;]
+      subgraph EKS[&quot;EKS Auto Mode · Istio mTLS&quot;]
+        argo[&quot;Argo CD&quot;]
+        ctl[&quot;ALB ctrl · ESO · Strimzi · Kyverno · Alloy&quot;]
+        igw[&quot;Istio gateways&quot;]
+        svc[&quot;dashboard-api · workers&quot;]
+        alloy[&quot;Alloy&quot;]
+        argo --&gt; ctl
+        argo --&gt; svc
+        igw --&gt; svc
+        svc --&gt; alloy
+      end
+      kafka[(&quot;MSK Serverless&quot;)]
+      stream[&quot;Stream job + DLQ&quot;]
+      db[(&quot;Aurora Serverless v2&quot;)]
+      dms[&quot;DMS (CDC demo)&quot;]
+      sm[&quot;Secrets Manager&quot;]
+      iot[&quot;IoT Core&quot;]
+      vpce[&quot;Interface endpoints&quot;]
+    end
+  end
+
+  users([&quot;Customers&quot;])
+  partner([&quot;Partner sim VPC&quot;])
+  legacy[(&quot;Legacy Postgres&quot;)]
+  sensors([&quot;Sensor simulator&quot;])
+
+  gha == &quot;plan/apply&quot; ==&gt; WL
+  gha == &quot;build · push&quot; ==&gt; ecr
+  argo -. &quot;sync&quot; .-&gt; rPlat
+  argo -. &quot;sync&quot; .-&gt; rDep
+  users --&gt; cf
+  users --&gt; alb --&gt; igw
+  partner --&gt; tgw --&gt; nlb --&gt; igw
+  legacy --&gt; dms --&gt; db
+  sensors --&gt; iot --&gt; kafka --&gt; stream --&gt; kafka
+  kafka --&gt; svc
+  svc --&gt; db
+  sm -- &quot;ESO&quot; --&gt; svc
+  alloy --&gt; vpce
+  vpce == &quot;PrivateLink&quot; ==&gt; endsvc
+  vpce == &quot;SigV4&quot; ==&gt; amp
+</pre></section>
+<script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({startOnLoad:false,flowchart:{htmlLabels:true}});
+window.renderErrors=[];
+for (const el of document.querySelectorAll("pre.mermaid")) {
+  try { const {svg} = await mermaid.render("svg-"+el.id, el.textContent); el.innerHTML = svg; }
+  catch(e) { window.renderErrors.push(el.id+": "+e.message); }
+}
+window.renderDone=true;</script></body></html>
