@@ -23,6 +23,9 @@ as 333333333333 aws rds describe-db-instances --db-instance-identifier acme-dev 
   --query 'DBInstances[0].DBInstanceStatus' --output text | grep -qx available && ok "postgres available" || fail "postgres"
 as 333333333333 aws eks describe-cluster --name acme-dev --query cluster.status --output text | grep -qx ACTIVE \
   && ok "EKS control plane active" || fail "eks"
+as 333333333333 aws s3api get-bucket-encryption --bucket acme-dev-logs \
+  --query 'ServerSideEncryptionConfiguration.Rules[0].ApplyServerSideEncryptionByDefault.SSEAlgorithm' --output text \
+  | grep -qx 'aws:kms' && ok "log bucket encrypted (dev)" || fail "log bucket"
 
 for svc in acme-api acme-worker; do
   as 333333333333 aws secretsmanager get-secret-value --secret-id "acme/dev/$svc" --query SecretString --output text \
