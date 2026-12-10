@@ -129,6 +129,49 @@ module "kafka" {
   tags                = local.tags
 }
 
+# Loki chunk and index storage. Retention is enforced by Loki's compactor; the lifecycle rule is a backstop.
+resource "aws_s3_bucket" "logs" {
+  #checkov:skip=CKV_AWS_18:this is the log store itself; access logging it would recurse
+  #checkov:skip=CKV_AWS_144:logs are rebuildable telemetry, not replicated
+  #checkov:skip=CKV2_AWS_62:no consumer for object events on this bucket
+  #checkov:skip=CKV_AWS_21:Loki writes immutable chunks; versioning only adds cost
+  bucket = local.floci ? "${local.name}-logs" : "${local.name}-logs-${data.aws_caller_identity.current.account_id}"
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "logs" {
+  bucket = aws_s3_bucket.logs.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm     = "aws:kms"
+      kms_master_key_id = aws_kms_key.data.arn
+    }
+    bucket_key_enabled = true
+  }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "logs" {
+  bucket = aws_s3_bucket.logs.id
+  rule {
+    id     = "expire"
+    status = "Enabled"
+    filter {}
+    expiration {
+      days = 30
+    }
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 1
+    }
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "logs" {
+  bucket                  = aws_s3_bucket.logs.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
 output "vpc_id" {
   value = module.vpc.vpc_id
 }
@@ -143,4 +186,8 @@ output "postgres_address" {
 
 output "kafka_bootstrap_brokers" {
   value = module.kafka.bootstrap_brokers
+}
+
+output "logs_bucket" {
+  value = aws_s3_bucket.logs.bucket
 }
