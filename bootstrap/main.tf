@@ -34,6 +34,9 @@ locals {
 }
 
 resource "aws_s3_bucket" "state" {
+  #checkov:skip=CKV_AWS_18:access logs would need a log bucket that itself needs logs; CloudTrail data events cover audit
+  #checkov:skip=CKV_AWS_144:cross-region replication is part of the DR tier for prod, not this dev slice
+  #checkov:skip=CKV2_AWS_62:no consumer for object events on this bucket
   bucket = local.bucket
 }
 

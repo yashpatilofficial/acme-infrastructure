@@ -94,6 +94,9 @@ module "ecr" {
 }
 
 resource "aws_s3_bucket" "artifacts" {
+  #checkov:skip=CKV_AWS_18:access logs would need a log bucket that itself needs logs; CloudTrail data events cover audit
+  #checkov:skip=CKV_AWS_144:cross-region replication is part of the DR tier for prod, not this dev slice
+  #checkov:skip=CKV2_AWS_62:no consumer for object events on this bucket
   bucket = local.floci ? "acme-artifacts" : "acme-artifacts-${var.account_ids.shared}"
 }
 
@@ -105,6 +108,28 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "artifacts" {
       kms_master_key_id = aws_kms_key.artifacts.arn
     }
     bucket_key_enabled = true
+  }
+}
+
+resource "aws_s3_bucket_versioning" "artifacts" {
+  bucket = aws_s3_bucket.artifacts.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "artifacts" {
+  bucket = aws_s3_bucket.artifacts.id
+  rule {
+    id     = "expire-noncurrent"
+    status = "Enabled"
+    filter {}
+    noncurrent_version_expiration {
+      noncurrent_days = 30
+    }
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
   }
 }
 
