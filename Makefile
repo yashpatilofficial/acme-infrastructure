@@ -15,26 +15,36 @@ export AWS_DEFAULT_REGION ?= us-east-1
 endif
 
 .PHONY: help floci-up floci-down bootstrap init plan apply destroy apply-all destroy-all \
-        cluster-up cluster-down up down rebuild fmt validate lint ci-apply ci-verify ci-destroy
+        cluster-up cluster-down up down resume rebuild fmt validate lint ci-apply ci-verify ci-destroy
 
 help:
 	@echo "make up              Floci + bootstrap + all stacks + k3d cluster"
 	@echo "make plan|apply STACK=envs/dev/platform [TARGET=floci|aws]"
 	@echo "make apply-all | destroy-all | rebuild (timed DR drill) | down"
+	@echo "make resume          after a Docker restart: Floci, MSK and k3d back with their data"
 
 # ---------- local AWS (Floci) ----------
+# Floci writes its state to the acme-floci-data volume, so a Docker restart keeps
+# Terraform state, secrets and S3 objects. `make down` is the only thing that wipes it.
+FLOCI_VOLUME ?= acme-floci-data
+
 floci-up:
 	@docker network inspect acme >/dev/null 2>&1 || docker network create acme >/dev/null
-	@docker ps --format '{{.Names}}' | grep -qx floci || docker run -d --name floci --network acme -u root \
+	@if docker ps -a --format '{{.Names}}' | grep -qx floci; then docker start floci >/dev/null; \
+	else docker run -d --name floci --network acme -u root --restart unless-stopped \
 	  -p 4566:4566 -p 7001-7010:7001-7010 -v /var/run/docker.sock:/var/run/docker.sock \
+	  -v $(FLOCI_VOLUME):/app/data -e FLOCI_STORAGE_MODE=persistent -e FLOCI_STORAGE_PERSISTENT_PATH=/app/data \
 	  -e FLOCI_HOSTNAME=floci -e FLOCI_SERVICES_DOCKER_NETWORK=acme -e FLOCI_SERVICES_EKS_MOCK=true \
-	  $(FLOCI_IMAGE) >/dev/null
+	  $(FLOCI_IMAGE) >/dev/null; fi
 	@until curl -sf http://localhost:4566/_floci/health >/dev/null; do sleep 2; done
 	@echo "Floci ready on :4566"
 
+# Removes Floci, the service containers it started and their data volumes.
 floci-down:
-	@docker ps -aq --filter name=floci | xargs docker rm -f >/dev/null 2>&1 || true
-	@echo "Floci and its emulated service containers removed"
+	@vols=$$(docker ps -aq --filter name=floci-aws- | xargs docker inspect -f '{{range .Mounts}}{{if eq .Type "volume"}}{{.Name}} {{end}}{{end}}' 2>/dev/null); \
+	docker ps -aq --filter name=floci | xargs docker rm -f >/dev/null 2>&1; \
+	for v in $$vols $(FLOCI_VOLUME); do docker volume rm $$v >/dev/null 2>&1 || true; done
+	@echo "Floci, its service containers and their data removed"
 
 # ---------- Terraform ----------
 bootstrap:
@@ -64,6 +74,10 @@ destroy-all:
 # ---------- Kubernetes (k3d on the same Docker network as Floci) ----------
 cluster-up:
 	./scripts/cluster-up.sh $(CLUSTER)
+
+# After a Docker restart: everything comes back with its data, in about a minute.
+resume:
+	./scripts/resume.sh $(CLUSTER)
 
 cluster-down:
 	k3d cluster delete $(CLUSTER)

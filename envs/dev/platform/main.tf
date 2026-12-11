@@ -111,8 +111,10 @@ module "eks" {
 }
 
 module "postgres" {
-  source              = "git::https://github.com/yashpatilofficial/acme-terraform-modules.git//modules/rds-postgres?ref=rds-postgres-v1.0.0"
-  name                = local.name
+  source = "git::https://github.com/yashpatilofficial/acme-terraform-modules.git//modules/rds-postgres?ref=rds-postgres-v1.1.0"
+  name   = local.name
+  # Floci reports a container IP that changes after a Docker restart; pods reach it as "floci".
+  secret_host         = local.floci ? "floci" : null
   vpc_id              = module.vpc.vpc_id
   subnet_ids          = module.vpc.subnet_ids_by_tier["data"]
   allowed_cidr_blocks = [var.cidr_block]
