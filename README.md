@@ -66,6 +66,19 @@ Then bootstrap GitOps from [acme-platform](https://github.com/yashpatilofficial/
 | DR drill | `make rebuild` (destroys and recreates the whole environment, timed) |
 | real AWS | `make apply-all TARGET=aws` after filling `targets/aws.tfvars` and `backends/aws.hcl` |
 
+## Verified results (local, 2026-12-11)
+
+| Check | Result | How |
+|---|---|---|
+| Infrastructure | 95 resources in 3 simulated accounts; 15 checks pass; zero drift on re-plan | `make ci-verify` |
+| GitOps | 16 Argo CD Applications Synced and Healthy, nothing applied by hand after bootstrap | `make status` in acme-platform |
+| Event flow | `POST /items` → Postgres → `item.created` → worker → audit row; malformed event → `item.dlq` with reason headers | curl through the Istio gateway, `psql`, `rpk` |
+| Supply chain | in-cluster admission denies `:latest`, other registries and unverifiable signatures; admits the cosign-signed build | `kubectl run --dry-run=server` in the tenant namespace |
+| Mesh | outside the mesh: connection refused (STRICT mTLS); in the mesh but not the gateway: `403 RBAC: access denied`; gateway: `200` | probe pods in throwaway namespaces |
+| Canary | bot PR from a new signed build; measured 361/39 of 400 requests stable/canary (configured 90/10); `git revert` back to 100% stable in 86 s; promote in 102 s; 0 5xx throughout | gateway metrics and curl |
+| **DR rebuild** | **747 s** from nothing to the first write through the gateway, no manual steps | [cluster-rebuild runbook](docs/runbooks/cluster-rebuild.md) |
+| Confidentiality | every commit in all six repos authored by the personal noreply identity; denylist and ID scan clean | local pre-commit hook + history audit |
+
 ## CI
 
 Every pull request runs `fmt`, `validate`, `tflint` and `checkov`, then **applies all five stacks to Floci
