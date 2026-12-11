@@ -1,0 +1,27 @@
+sequenceDiagram
+  autonumber
+  actor Dev as Owner
+  participant App as acme-app
+  participant CI as GitHub Actions
+  participant Reg as GHCR
+  participant Dep as acme-deployments
+  participant Argo as Argo CD
+  participant K8s as Kyverno + Istio
+
+  Dev->>App: PR
+  App->>CI: go test · lint · build both arches (no push)
+  Dev->>App: merge (branch protection: checks green)
+  CI->>Reg: push amd64 + arm64 → manifest list yyyymmdd-sha8
+  CI->>Reg: Trivy scan · SBOM attestation · cosign keyless sign
+  loop every 30 min
+    Dep->>Reg: newest tag for both images?
+  end
+  Dep->>Dep: cosign verify (issuer, workflow identity, source repo)
+  Dep->>Dep: release.sh canary TAG 10 → bot PR (GITHUB_TOKEN)
+  Note over Dep: GitHub holds CI on bot PRs
+  Dev->>Dep: approve held CI run → checks green → merge
+  Argo->>Dep: poll services/overlays/dev
+  Argo->>K8s: sync canary Deployment + VirtualService 90/10
+  K8s->>Reg: admission verifies the cosign signature
+  Dev->>Dep: release.sh promote (PR) or git revert
+  Argo->>K8s: 100% on one version

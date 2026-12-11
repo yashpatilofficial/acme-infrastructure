@@ -1,0 +1,47 @@
+flowchart TB
+  subgraph GH["GitHub · six repos · reusable workflows from acme-gha-workflows @v1"]
+    direction LR
+    mods["acme-terraform-modules<br/>per-module tags"] -. "?ref=tag" .-> infra["acme-infrastructure<br/>tier 1 · Terraform"]
+    plat["acme-platform<br/>tier 2 · add-ons"]
+    dep["acme-deployments<br/>tier 3 · workloads · image-updater"]
+    app["acme-app<br/>Go: acme-api · acme-worker"] -- "main: build · scan · sign" --> ghcr[("GHCR<br/>multi-arch · SBOM · cosign")]
+    ghcr -. "poll · cosign verify · canary PR" .-> dep
+  end
+
+  subgraph K3D["k3d cluster acme-dev (stands in for EKS)"]
+    direction LR
+    argo["Argo CD<br/>app-of-apps · sync waves"]
+    guard["Kyverno CEL<br/>registry · no :latest · limits<br/>signed images · mesh label"]
+    eso["External Secrets"]
+    obs["Prometheus · Grafana<br/>Loki · Alloy"]
+    subgraph MESH["Istio 1.30 · STRICT mTLS · default deny"]
+      direction LR
+      gw["ingress gateway<br/>localhost:8080"] -- "90 / 10" --> api["acme-api<br/>stable + canary"]
+      worker["acme-worker"]
+    end
+  end
+
+  subgraph FLOCI["Floci AWS emulator · access key = account ID"]
+    direction LR
+    mgmt["111111111111 management<br/>Organization · SCPs"]
+    shared["222222222222 shared<br/>ECR · artifacts"]
+    subgraph DEV["333333333333 dev"]
+      direction LR
+      rds[("RDS PostgreSQL")]
+      msk[("MSK = Redpanda<br/>item.created · item.dlq")]
+      sm["Secrets Manager"]
+      s3[("S3 logs · KMS")]
+      cw["CloudWatch → SNS"]
+    end
+  end
+
+  infra == "terraform apply" ==> FLOCI
+  plat -. "sync" .-> argo
+  dep -. "sync" .-> argo
+  api -- "write" --> rds
+  api -- "produce" --> msk
+  msk -- "consume" --> worker
+  worker -- "audit row" --> rds
+  sm -- "DSNs" --> eso
+  obs -- "log chunks" --> s3
+  GH ~~~ K3D ~~~ FLOCI
