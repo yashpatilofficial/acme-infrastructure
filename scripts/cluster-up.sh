@@ -2,6 +2,10 @@
 # Local stand-in for the EKS data plane: a k3d (k3s) cluster on the same Docker network as Floci,
 # so pods reach emulated RDS/MSK/Secrets Manager by container name. Terraform still owns the EKS
 # control-plane resource (Floci runs it in mock mode); see docs/adr/0009-floci-and-k3d.md.
+#
+# The node's IP on the shared network can change when Docker restarts, and k3s's built-in
+# network policy controller then exits on every start ("failed to find interface with specified
+# node ip"). It is disabled so the cluster survives restarts; Istio does the workload access control.
 set -euo pipefail
 name=${1:-acme-dev}
 
@@ -15,6 +19,7 @@ else
     --port "8080:80@loadbalancer" \
     --port "8443:443@loadbalancer" \
     --k3s-arg "--disable=traefik@server:0" \
+    --k3s-arg "--disable-network-policy@server:0" \
     --wait --timeout 180s
 fi
 

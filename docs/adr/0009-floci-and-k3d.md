@@ -34,5 +34,12 @@ A spike (milestone 0) found:
   uses emulator credentials from a bootstrap-created Kubernetes secret instead.
 - Security groups and routing are not enforced by Floci; network isolation is verified in-cluster
   (Istio `AuthorizationPolicy`) and documented as AWS-only behaviour.
+- Floci runs in `persistent` mode. On shutdown it removes its Kafka (Redpanda) container and never
+  recreates it, so `make resume` recreates it from a saved definition on the kept data volume.
+  Floci reports the database address as a container IP that changes after a restart, so the master
+  secret uses the stable name `floci` there.
+- The k3d node's IP can change after a Docker restart, which makes k3s's network policy controller exit
+  on every start. It is disabled (`--disable-network-policy`); Istio enforces workload access. Argo CD's
+  chart NetworkPolicies are therefore not enforced locally (they are on EKS with a policy-capable CNI).
 - Moving to real AWS: `TARGET=aws`, fill `targets/aws.tfvars` and `backends/aws.hcl`, and replace
   `cluster-up` with `aws eks update-kubeconfig`.

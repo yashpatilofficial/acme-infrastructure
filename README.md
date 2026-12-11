@@ -56,6 +56,10 @@ make up          # Floci + state bucket + all stacks + k3d cluster (about 5 minu
 make ci-verify   # 14 checks: org/SCP, ECR, tagged subnets, Postgres, EKS, secrets, alarms, zero drift
 ```
 
+State survives Docker restarts: Floci runs in `persistent` mode on the `acme-floci-data` volume,
+Postgres and Kafka keep their data volumes, and Prometheus has its own volume in the cluster. Only
+`make down` / `make rebuild` wipe it (about 10 GB on disk in total, 7 GB of it the cluster's images).
+
 Then bootstrap GitOps from [acme-platform](https://github.com/yashpatilofficial/acme-platform)
 (`make bootstrap`); Argo CD takes over from there.
 
@@ -63,6 +67,7 @@ Then bootstrap GitOps from [acme-platform](https://github.com/yashpatilofficial/
 |---|---|
 | plan / apply one stack | `make plan STACK=envs/dev/apps` / `make apply STACK=envs/dev/apps` |
 | everything | `make apply-all` / `make destroy-all` |
+| after a Docker restart | `make resume`: Floci, Kafka and k3d come back with their data in seconds |
 | DR drill | `make rebuild` (destroys and recreates the whole environment, timed) |
 | real AWS | `make apply-all TARGET=aws` after filling `targets/aws.tfvars` and `backends/aws.hcl` |
 
