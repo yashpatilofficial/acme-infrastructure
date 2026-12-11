@@ -1,8 +1,91 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><title>Platform architecture diagrams</title>
 <style>body{font-family:system-ui,sans-serif;margin:24px;color:#0f172a}section{margin-bottom:56px}img{max-width:100%;border:1px solid #e2e8f0}pre.mermaid{background:#fff}</style></head>
 <body><h1>Acme Sensors reference platform: diagrams</h1>
-<p>The first diagram is a static SVG. The rest are Mermaid, rendered in the browser (needs internet to load Mermaid).</p>
-<section><h2>End-to-end architecture</h2><img src="architecture.svg" alt="End-to-end architecture"></section><section><h2>Three-tier GitOps: hand-offs between tiers</h2><pre class="mermaid" id="three-tier-gitops">flowchart TB
+<p>The first three Mermaid diagrams show what is built. The static SVG and the remaining diagrams show the full target design. Mermaid renders in the browser and needs internet access to load.</p>
+<section><h2>As built: Floci accounts, k3d cluster and the six repos</h2><pre class="mermaid" id="as-built-architecture">flowchart TB
+  subgraph GH[&quot;GitHub · six repos · reusable workflows from acme-gha-workflows @v1&quot;]
+    direction LR
+    mods[&quot;acme-terraform-modules&lt;br/&gt;per-module tags&quot;] -. &quot;?ref=tag&quot; .-&gt; infra[&quot;acme-infrastructure&lt;br/&gt;tier 1 · Terraform&quot;]
+    plat[&quot;acme-platform&lt;br/&gt;tier 2 · add-ons&quot;]
+    dep[&quot;acme-deployments&lt;br/&gt;tier 3 · workloads · image-updater&quot;]
+    app[&quot;acme-app&lt;br/&gt;Go: acme-api · acme-worker&quot;] -- &quot;main: build · scan · sign&quot; --&gt; ghcr[(&quot;GHCR&lt;br/&gt;multi-arch · SBOM · cosign&quot;)]
+    ghcr -. &quot;poll · cosign verify · canary PR&quot; .-&gt; dep
+  end
+
+  subgraph K3D[&quot;k3d cluster acme-dev (stands in for EKS)&quot;]
+    direction LR
+    argo[&quot;Argo CD&lt;br/&gt;app-of-apps · sync waves&quot;]
+    guard[&quot;Kyverno CEL&lt;br/&gt;registry · no :latest · limits&lt;br/&gt;signed images · mesh label&quot;]
+    eso[&quot;External Secrets&quot;]
+    obs[&quot;Prometheus · Grafana&lt;br/&gt;Loki · Alloy&quot;]
+    subgraph MESH[&quot;Istio 1.30 · STRICT mTLS · default deny&quot;]
+      direction LR
+      gw[&quot;ingress gateway&lt;br/&gt;localhost:8080&quot;] -- &quot;90 / 10&quot; --&gt; api[&quot;acme-api&lt;br/&gt;stable + canary&quot;]
+      worker[&quot;acme-worker&quot;]
+    end
+  end
+
+  subgraph FLOCI[&quot;Floci AWS emulator · access key = account ID&quot;]
+    direction LR
+    mgmt[&quot;111111111111 management&lt;br/&gt;Organization · SCPs&quot;]
+    shared[&quot;222222222222 shared&lt;br/&gt;ECR · artifacts&quot;]
+    subgraph DEV[&quot;333333333333 dev&quot;]
+      direction LR
+      rds[(&quot;RDS PostgreSQL&quot;)]
+      msk[(&quot;MSK = Redpanda&lt;br/&gt;item.created · item.dlq&quot;)]
+      sm[&quot;Secrets Manager&quot;]
+      s3[(&quot;S3 logs · KMS&quot;)]
+      cw[&quot;CloudWatch → SNS&quot;]
+    end
+  end
+
+  infra == &quot;terraform apply&quot; ==&gt; FLOCI
+  plat -. &quot;sync&quot; .-&gt; argo
+  dep -. &quot;sync&quot; .-&gt; argo
+  api -- &quot;write&quot; --&gt; rds
+  api -- &quot;produce&quot; --&gt; msk
+  msk -- &quot;consume&quot; --&gt; worker
+  worker -- &quot;audit row&quot; --&gt; rds
+  sm -- &quot;DSNs&quot; --&gt; eso
+  obs -- &quot;log chunks&quot; --&gt; s3
+  GH ~~~ K3D ~~~ FLOCI
+</pre></section><section><h2>As built: signed build to canary, promote or revert</h2><pre class="mermaid" id="as-built-release-flow">sequenceDiagram
+  autonumber
+  actor Dev as Owner
+  participant App as acme-app
+  participant CI as GitHub Actions
+  participant Reg as GHCR
+  participant Dep as acme-deployments
+  participant Argo as Argo CD
+  participant K8s as Kyverno + Istio
+
+  Dev-&gt;&gt;App: PR
+  App-&gt;&gt;CI: go test · lint · build both arches (no push)
+  Dev-&gt;&gt;App: merge (branch protection: checks green)
+  CI-&gt;&gt;Reg: push amd64 + arm64 → manifest list yyyymmdd-sha8
+  CI-&gt;&gt;Reg: Trivy scan · SBOM attestation · cosign keyless sign
+  loop every 30 min
+    Dep-&gt;&gt;Reg: newest tag for both images?
+  end
+  Dep-&gt;&gt;Dep: cosign verify (issuer, workflow identity, source repo)
+  Dep-&gt;&gt;Dep: release.sh canary TAG 10 → bot PR (GITHUB_TOKEN)
+  Note over Dep: GitHub holds CI on bot PRs
+  Dev-&gt;&gt;Dep: approve held CI run → checks green → merge
+  Argo-&gt;&gt;Dep: poll services/overlays/dev
+  Argo-&gt;&gt;K8s: sync canary Deployment + VirtualService 90/10
+  K8s-&gt;&gt;Reg: admission verifies the cosign signature
+  Dev-&gt;&gt;Dep: release.sh promote (PR) or git revert
+  Argo-&gt;&gt;K8s: 100% on one version
+</pre></section><section><h2>As built: Argo CD sync waves during a rebuild</h2><pre class="mermaid" id="as-built-sync-waves">flowchart LR
+  boot[&quot;scripts/bootstrap.sh&lt;br/&gt;Argo CD + floci-credentials&lt;br/&gt;+ root Application&quot;] --&gt; w10
+  w10[&quot;wave -10&lt;br/&gt;AppProject platform&lt;br/&gt;Istio OCI repo secret&quot;] --&gt; w5[&quot;wave -5&lt;br/&gt;argocd (self-managed)&quot;]
+  w5 --&gt; w4[&quot;wave -4&lt;br/&gt;istio-base&lt;br/&gt;kube-prometheus-stack&quot;]
+  w4 --&gt; w3[&quot;wave -3&lt;br/&gt;istiod · external-secrets&lt;br/&gt;kyverno&quot;]
+  w3 --&gt; w2[&quot;wave -2&lt;br/&gt;istio-ingress · loki · alloy&quot;]
+  w2 --&gt; w1[&quot;wave -1&lt;br/&gt;istio-config · ESO store&lt;br/&gt;kyverno-policies · observability-config&quot;]
+  w1 --&gt; t[&quot;wave 10&lt;br/&gt;tenants → acme-services&quot;]
+  t --&gt; ok([&quot;all 16 Applications Healthy&lt;br/&gt;first write: 747 s from nothing&quot;])
+</pre></section><section><h2>Target design: end-to-end architecture</h2><img src="architecture.svg" alt="End-to-end architecture"></section><section><h2>Three-tier GitOps: hand-offs between tiers</h2><pre class="mermaid" id="three-tier-gitops">flowchart TB
   subgraph T1[&quot;Tier 1 · infrastructure/ (Terraform)&quot;]
     boot[&quot;bootstrap: S3 state + lock + GitHub OIDC role&quot;] --&gt; plat[&quot;envs/&amp;lt;env&amp;gt;/platform&lt;br/&gt;VPC · EKS · Kafka · Postgres · VPN · observability spoke · LBs&quot;]
     plat -- &quot;tags: net-tier, env&quot; --&gt; team[&quot;envs/&amp;lt;env&amp;gt;/apps&lt;br/&gt;data sources by tag → app DBs/roles · pod roles · DMS demo · CI roles&quot;]
