@@ -11,4 +11,4 @@
 | [ADR-0007](0007-istio-sidecar-mesh.md) | Istio sidecar mesh with STRICT mTLS and default deny |
 | [ADR-0008](0008-kyverno-cel-policies.md) | Admission policy with Kyverno CEL policies |
 | [ADR-0009](0009-floci-and-k3d.md) | Floci for AWS APIs, k3d for the Kubernetes data plane |
-| [ADR-0010](0010-rendered-helm-and-observability.md) | Rendered Helm charts and observability as code |
+| [ADR-0010](0010-rendered-helm-and-observability.md) | Argo CD-rendered Helm charts and observability as code |
