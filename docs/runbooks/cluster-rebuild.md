@@ -7,8 +7,14 @@ Secrets Manager, data from RDS and MSK, logs from S3. Rebuilding is therefore a 
 
 | Phase | Time |
 |---|---|
-| `make rebuild` (Floci + all Terraform stacks + k3d) | see README results |
-| `make bootstrap && make wait` (Argo CD until all 16 Applications are Healthy) | see README results |
+| `make rebuild`: Floci, 95 resources across 6 Terraform states, k3d cluster | 250 s |
+| `make ci-verify`: 15 checks including a no-drift plan per stack | 21 s |
+| `make bootstrap`: Argo CD from the same chart and values it later self-manages | 74 s |
+| Argo CD sync waves until all 16 Applications are Healthy (images pulled cold) | 402 s |
+| **Total, until the first write through the ingress gateway succeeds** | **747 s (12.5 min)** |
+
+Rebuild restores **infrastructure and configuration**, not data: the emulator starts empty. Data recovery
+is [db-restore](db-restore.md) (RDS point-in-time restore) and Kafka retention.
 
 ## Local (Floci + k3d)
 
