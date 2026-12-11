@@ -1,0 +1,9 @@
+flowchart LR
+  boot["scripts/bootstrap.sh<br/>Argo CD + floci-credentials<br/>+ root Application"] --> w10
+  w10["wave -10<br/>AppProject platform<br/>Istio OCI repo secret"] --> w5["wave -5<br/>argocd (self-managed)"]
+  w5 --> w4["wave -4<br/>istio-base<br/>kube-prometheus-stack"]
+  w4 --> w3["wave -3<br/>istiod · external-secrets<br/>kyverno"]
+  w3 --> w2["wave -2<br/>istio-ingress · loki · alloy"]
+  w2 --> w1["wave -1<br/>istio-config · ESO store<br/>kyverno-policies · observability-config"]
+  w1 --> t["wave 10<br/>tenants → acme-services"]
+  t --> ok(["all 16 Applications Healthy<br/>first write: 747 s from nothing"])

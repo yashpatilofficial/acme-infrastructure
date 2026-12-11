@@ -30,7 +30,7 @@ envs/dev/alarms/        CloudWatch alarms -> SNS
 common/common.tf        target switch (floci|aws) shared by every stack via symlink
 backends/, targets/     backend and variable files per target
 scripts/                k3d cluster, post-apply verification
-docs/design/            full target design (architecture, diagrams, 14 design docs)
+docs/design/            full target design, plus as-built diagrams and the differences between the two
 docs/adr/, docs/runbooks/
 ```
 
